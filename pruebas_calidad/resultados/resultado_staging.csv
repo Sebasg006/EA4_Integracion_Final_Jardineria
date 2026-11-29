@@ -1,0 +1,23 @@
+id_prueba,dimension,prueba,tabla,registros,resultado,accion
+S01,Completitud,Campos obligatorios vacios en stg_producto,stg_producto,0,OK,Ninguna
+S02,Completitud,Campos obligatorios vacios en stg_cliente,stg_cliente,0,OK,Ninguna
+S03,Completitud,Campos obligatorios vacios en stg_pedido,stg_pedido,0,OK,Ninguna
+S04,Unicidad,"Clientes repetidos con el mismo nombre, contacto y ciudad",stg_cliente,1,ADVERTENCIA,Se unifica en el data mart (cliente 11 pasa a ser el 5)
+S05,Unicidad,Lineas repetidas del mismo pedido y producto,stg_detalle_pedido,0,OK,"Ninguna, es la llave primaria"
+S06,Integridad,Pedidos con cliente que no esta en staging,stg_pedido,0,OK,"Ninguna, se corrigio al cargar staging"
+S07,Integridad,Lineas con pedido que no esta en staging,stg_detalle_pedido,0,OK,"Ninguna, se corrigio al cargar staging"
+S08,Integridad,Lineas con producto que no esta en staging,stg_detalle_pedido,0,OK,Ninguna
+S09,Integridad,Clientes con representante que no esta en staging,stg_cliente,0,OK,Ninguna
+S10,Integridad,Fechas de pedido que no estan en stg_tiempo,stg_pedido,0,OK,Ninguna
+S11,Validez,Lineas con cantidad o precio menor o igual a cero,stg_detalle_pedido,0,OK,Ninguna
+S12,Validez,Pedidos con un estado que no es valido,stg_pedido,0,OK,Ninguna
+S13,Consistencia,Lineas donde el total no es cantidad por precio,stg_detalle_pedido,0,OK,Ninguna
+S14,Consistencia,"Fechas de stg_tiempo donde el anio, mes o dia no coinciden",stg_tiempo,0,OK,Ninguna
+S15,Consistencia,Pedidos con fecha esperada antes de la fecha del pedido,stg_pedido,4,ADVERTENCIA,"Se documenta, no se usa en el data mart"
+S16,Formato,Textos con tildes danadas,varias,0,OK,"Ninguna, se corrigio con fn_limpiar_texto"
+S17,Formato,Textos con espacios de mas,varias,0,OK,"Ninguna, se corrigio con fn_limpiar_texto"
+S18,Formato,Paises de clientes escritos en ingles,stg_cliente,0,OK,"Ninguna, se tradujeron al cargar staging"
+S19,Conciliacion,Diferencia de productos entre origen y staging,stg_producto,0,OK,Ninguna
+S20,Conciliacion,Diferencia de lineas validas entre origen y staging,stg_detalle_pedido,0,OK,Ninguna
+S21,Conciliacion,Diferencia de unidades vendidas entre origen valido y staging,stg_detalle_pedido,0,OK,Ninguna
+S22,Conciliacion,Diferencia del total vendido entre origen valido y staging,stg_detalle_pedido,0,OK,Ninguna

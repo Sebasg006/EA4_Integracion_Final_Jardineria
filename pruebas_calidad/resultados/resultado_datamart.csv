@@ -1,0 +1,26 @@
+id_prueba,dimension,prueba,tabla,registros,resultado,accion
+D01,Completitud,Ventas con alguna llave de dimension vacia,hechos_ventas,0,OK,Ninguna
+D02,Completitud,"Ventas sin cantidad, precio o total",hechos_ventas,0,OK,Ninguna
+D03,Completitud,Clientes sin pais,dim_cliente,0,OK,Ninguna
+D04,Unicidad,"Clientes repetidos con el mismo nombre, contacto y ciudad",dim_cliente,0,OK,"Ninguna, el cliente repetido se unifico en el ETL"
+D05,Unicidad,Productos con el mismo codigo,dim_producto,0,OK,Ninguna
+D06,Unicidad,Ventas repetidas del mismo pedido y producto,hechos_ventas,0,OK,Ninguna
+D07,Integridad,Ventas con fecha que no esta en dim_tiempo,hechos_ventas,0,OK,Ninguna
+D08,Integridad,Ventas con producto que no esta en dim_producto,hechos_ventas,0,OK,Ninguna
+D09,Integridad,Ventas con cliente que no esta en dim_cliente,hechos_ventas,0,OK,Ninguna
+D10,Integridad,Ventas con empleado que no esta en dim_empleado,hechos_ventas,0,OK,Ninguna
+D11,Integridad,Ventas con estado que no esta en dim_estado_pedido,hechos_ventas,0,OK,Ninguna
+D12,Validez,Ventas con cantidad o precio menor o igual a cero,hechos_ventas,0,OK,Ninguna
+D13,Validez,Estados con un valor de venta efectiva distinto de 0 o 1,dim_estado_pedido,0,OK,Ninguna
+D14,Validez,Estados rechazados marcados como venta efectiva,dim_estado_pedido,0,OK,Ninguna
+D15,Consistencia,Ventas donde el total no es cantidad por precio,hechos_ventas,0,OK,Ninguna
+D16,Consistencia,Llaves de tiempo que no coinciden con la fecha AAAAMMDD,dim_tiempo,0,OK,Ninguna
+D17,Consistencia,"Fechas con semestre, trimestre o dia de la semana mal calculado",dim_tiempo,0,OK,Ninguna
+D18,Consistencia,Margen unitario mal calculado,dim_producto,0,OK,Ninguna
+D19,Conciliacion,Diferencia de ventas entre staging y data mart,hechos_ventas,0,OK,Ninguna
+D20,Conciliacion,Diferencia de unidades entre staging y data mart,hechos_ventas,0,OK,Ninguna
+D21,Conciliacion,Diferencia del total vendido entre staging y data mart,hechos_ventas,0,OK,Ninguna
+D22,Conciliacion,Diferencia del total vendido entre el origen valido y el data mart,hechos_ventas,0,OK,Ninguna
+D23,Conciliacion,Productos de staging que no llegaron a dim_producto,dim_producto,0,OK,Ninguna
+D24,Conciliacion,Clientes de staging que no quedaron en dim_cliente ni unificados,dim_cliente,0,OK,Ninguna
+D25,Cobertura,Productos sin ventas en el data mart,dim_producto,139,ADVERTENCIA,Se dejan para poder contar los productos por categoria

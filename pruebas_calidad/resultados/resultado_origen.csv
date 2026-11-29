@@ -1,0 +1,34 @@
+id_prueba,dimension,prueba,tabla,registros,resultado,accion
+P01,Completitud,Productos sin nombre o sin categoria,producto,0,OK,"Ninguna, el dato esta completo"
+P02,Completitud,"Clientes sin nombre, ciudad o pais",cliente,0,OK,"Ninguna, el dato esta completo"
+P03,Completitud,Clientes sin region,cliente,5,ADVERTENCIA,Se deja en NULL en el data mart porque la region es opcional
+P04,Completitud,Pedidos sin fecha de pedido o sin estado,pedido,0,OK,"Ninguna, el dato esta completo"
+P05,Completitud,Empleados sin oficina,empleado,0,OK,"Ninguna, el dato esta completo"
+P06,Unicidad,Clientes repetidos con el mismo nombre y telefono,cliente,1,FALLA,Se unifican en un solo cliente en el data mart con la tabla mapa_cliente
+P07,Unicidad,"Pedidos repetidos (mismo cliente, fechas y estado)",pedido,19,ADVERTENCIA,Se dejan porque tienen numero de pedido distinto y pueden ser compras diferentes
+P08,Unicidad,Productos con el mismo codigo,producto,0,OK,"Ninguna, el codigo es llave primaria"
+P09,Integridad,Pedidos con cliente que no existe,pedido,5,FALLA,Se excluyen al pasar a staging
+P10,Integridad,Lineas de detalle con pedido que no existe,detalle_pedido,21,FALLA,Se excluyen al pasar a staging
+P11,Integridad,Lineas de detalle de pedidos con cliente que no existe,detalle_pedido,12,FALLA,Se excluyen al pasar a staging
+P12,Integridad,Lineas de detalle con producto que no existe,detalle_pedido,0,OK,Se excluyen al pasar a staging
+P13,Integridad,Pagos con cliente que no existe,pago,1,ADVERTENCIA,La tabla pago no entra al data mart porque no se relaciona con pedido
+P14,Integridad,Clientes con representante de ventas que no existe,cliente,0,OK,"Ninguna, todos tienen representante"
+P15,Integridad,Empleados con oficina que no existe,empleado,0,OK,"Ninguna, todas las oficinas existen"
+P16,Integridad,Productos con categoria que no existe,producto,0,OK,"Ninguna, todas las categorias existen"
+P17,Validez,Lineas con cantidad menor o igual a cero,detalle_pedido,0,OK,El ETL del data mart solo carga cantidades mayores a cero
+P18,Validez,Lineas con precio menor o igual a cero,detalle_pedido,0,OK,El ETL del data mart solo carga precios mayores a cero
+P19,Validez,Productos con precio de venta menor o igual a cero,producto,0,OK,"Ninguna, todos los precios son validos"
+P20,Validez,Productos que se venden mas baratos de lo que cuestan,producto,0,OK,Se calcula margen_unitario en dim_producto para poder revisarlo
+P21,Validez,"Pedidos con un estado que no es Entregado, Pendiente o Rechazado",pedido,0,OK,Se estandariza el texto del estado en dim_estado_pedido
+P22,Validez,Pedidos con fecha antes del 2000 o despues de hoy,pedido,0,OK,"Ninguna, todas las fechas estan en rango"
+P23,Validez,Clientes con limite de credito negativo,cliente,0,OK,"Ninguna, todos los limites son validos"
+P24,Consistencia,Pedidos con fecha esperada antes de la fecha del pedido,pedido,4,ADVERTENCIA,"Se documenta, la fecha esperada no se usa en el data mart"
+P25,Consistencia,Pedidos con fecha de entrega antes de la fecha del pedido,pedido,3,ADVERTENCIA,"Se documenta, la fecha de entrega no se usa en el data mart"
+P26,Consistencia,Pedidos entregados sin fecha de entrega,pedido,3,ADVERTENCIA,"Se documenta, el analisis usa la fecha del pedido"
+P27,Consistencia,Pedidos pendientes o rechazados con fecha de entrega,pedido,16,ADVERTENCIA,"Se documenta, el estado manda sobre la fecha de entrega"
+P28,Consistencia,Lineas vendidas a un precio distinto al del catalogo,detalle_pedido,41,ADVERTENCIA,Se usa el precio de la linea porque es el precio real de la venta
+P29,Formato,Textos con tildes danadas,varias,43,FALLA,Se corrigen con la funcion fn_limpiar_texto en staging
+P30,Formato,Nombres de producto con espacios de mas,producto,54,FALLA,Se corrigen con la funcion fn_limpiar_texto en staging
+P31,Formato,Clientes con el pais escrito en ingles,cliente,34,FALLA,Se traducen al espanol en staging para que coincidan con oficina
+P32,Cobertura,Productos que nunca se han vendido,producto,129,ADVERTENCIA,Se dejan en dim_producto porque sirven para contar productos por categoria
+P33,Cobertura,Categorias sin productos,Categoria_producto,1,ADVERTENCIA,"Se documenta, la categoria no aparece en el data mart"
