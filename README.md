@@ -3,35 +3,9 @@
 Repositorio con todas las actividades del curso Bases de Datos II de la Institucion Universitaria Digital de Antioquia, el proyecto toma la base de datos Jardineria, la pasa a una base de datos Staging y despues a un data mart de ventas con modelo estrella, y al final se revisa la calidad de los datos en cada paso.
 
 - Estudiante: Sebastian Giraldo Anaya
-- Grupo: 9
 - Docente: Carolina Marquez Narvaez
 - Curso: PREICA2602B020061
 - Motor: MySQL 8.0 (MySQL Workbench)
-
-## Estructura de carpetas
-
-```
-EA4_Integracion_Final_Jardineria/
-├── README.md
-├── EA1_Modelo_Estrella/
-│   ├── informe/        Informe de la EA1 (PDF)
-│   └── diagramas/      Imagen del modelo estrella
-├── EA2_Staging/
-│   ├── scripts/        01 creacion de Jardineria, 02 analisis del origen, 03 Staging
-│   │   └── original/   Script original de la tarea (SQL Server)
-│   ├── backups/        BK de jardineria y de staging_jardineria
-│   ├── capturas/       Capturas de la ejecucion en MySQL Workbench
-│   └── informe/        Informe de la EA2 (PDF)
-├── EA3_ETL_DataMart/
-│   ├── scripts/        04 creacion y carga del data mart, 05 consultas de negocio
-│   ├── backups/        BK de datamart_jardineria
-│   └── informe/        Informe de la EA3 (PDF)
-└── pruebas_calidad/
-    ├── 01_Pruebas_Calidad_Origen.sql
-    ├── 02_Pruebas_Calidad_Staging.sql
-    ├── 03_Pruebas_Calidad_DataMart.sql
-    └── resultados/     Resultado de cada prueba en CSV
-```
 
 ## Actividades
 
@@ -53,15 +27,3 @@ EA4_Integracion_Final_Jardineria/
 6. `pruebas_calidad/01_Pruebas_Calidad_Origen.sql`
 7. `pruebas_calidad/02_Pruebas_Calidad_Staging.sql`
 8. `pruebas_calidad/03_Pruebas_Calidad_DataMart.sql`
-
-Tambien se pueden restaurar los BK de las carpetas backups con Data Import de MySQL Workbench.
-
-## Resultados principales
-
-- Origen: 33 pruebas, 16 OK, 10 advertencias y 7 fallas (tildes danadas, espacios de mas, paises en ingles, cliente repetido y pedidos o lineas sin relacion)
-- Staging: 22 pruebas, 20 OK y 2 advertencias, las fallas del origen ya no aparecen
-- Data mart: 25 pruebas, 24 OK y 1 advertencia (productos que nunca se vendieron)
-- Ventas en el data mart: 285 lineas, 8037 unidades y 206523 de total vendido, iguales en staging y en el data mart
-- Producto mas vendido: Thymus Vulgaris con 961 unidades
-- Categoria con mas productos: Ornamentales con 154
-- Anio con mas ventas: 2008 con 112030 (94131 sin contar los pedidos rechazados)
