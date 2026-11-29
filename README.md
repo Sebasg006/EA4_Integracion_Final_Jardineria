@@ -18,12 +18,14 @@ EA4_Integracion_Final_Jardineria/
 │   └── diagramas/      Imagen del modelo estrella
 ├── EA2_Staging/
 │   ├── scripts/        01 creacion de Jardineria, 02 analisis del origen, 03 Staging
+│   │   └── original/   Script original de la tarea (SQL Server)
 │   ├── backups/        BK de jardineria y de staging_jardineria
 │   ├── capturas/       Capturas de la ejecucion en MySQL Workbench
 │   └── informe/        Informe de la EA2 (PDF)
 ├── EA3_ETL_DataMart/
 │   ├── scripts/        04 creacion y carga del data mart, 05 consultas de negocio
-│   └── backups/        BK de datamart_jardineria
+│   ├── backups/        BK de datamart_jardineria
+│   └── informe/        Informe de la EA3 (PDF)
 └── pruebas_calidad/
     ├── 01_Pruebas_Calidad_Origen.sql
     ├── 02_Pruebas_Calidad_Staging.sql
@@ -37,7 +39,7 @@ EA4_Integracion_Final_Jardineria/
 
 **EA2 Staging:** se analizan los datos de Jardineria y se pasan a la base staging_jardineria, en el camino se quitan los pedidos y lineas sin cliente o sin pedido, se arreglan las tildes danadas y los espacios de mas con la funcion fn_limpiar_texto y se traducen los paises que estaban en ingles.
 
-**EA3 ETL y data mart:** el script 04 crea la base datamart_jardineria con el modelo estrella y la carga desde staging, en la transformacion se unifica el cliente repetido (Lasas S.A. con id 5 y 11), se calcula la llave de tiempo AAAAMMDD, el semestre y el dia de la semana, se calcula el margen de cada producto y el total de cada venta, y se marca si el estado del pedido cuenta como venta. El script 05 tiene las consultas para el producto mas vendido, la categoria con mas productos, el anio con mas ventas y otras consultas por pais, empleado y estado.
+**EA3 ETL y data mart:** el script 04 crea la base datamart_jardineria con el modelo estrella y la carga desde staging, en la transformacion se unifica el cliente repetido (Lasas S.A. con id 5 y 11), se calcula la llave de tiempo AAAAMMDD, el semestre y el dia de la semana, se calcula el margen de cada producto y el total de cada venta, y se marca si el estado del pedido cuenta como venta. El script 05 tiene las consultas para el producto mas vendido, la categoria con mas productos, el anio con mas ventas y otras consultas por pais, empleado y estado. El informe del proceso ETL esta en la carpeta informe.
 
 **Pruebas de calidad:** hay un script de pruebas para cada base de datos (origen, staging y data mart), cada prueba dice que revisa, cuantos registros tienen el problema, si el resultado es OK, ADVERTENCIA o FALLA y que se hizo para corregirlo. Las pruebas revisan completitud, unicidad, integridad referencial, validez, consistencia, formato, cobertura y conciliacion de totales entre las bases.
 
