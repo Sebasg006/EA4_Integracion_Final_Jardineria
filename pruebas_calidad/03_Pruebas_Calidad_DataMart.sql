@@ -1,0 +1,102 @@
+USE datamart_jardineria;
+
+DROP TEMPORARY TABLE IF EXISTS resultado_pruebas;
+CREATE TEMPORARY TABLE resultado_pruebas (
+  id_prueba   VARCHAR(5)   NOT NULL,
+  dimension   VARCHAR(25)  NOT NULL,
+  prueba      VARCHAR(120) NOT NULL,
+  tabla       VARCHAR(40)  NOT NULL,
+  registros   INT          NOT NULL,
+  critica     TINYINT(1)   NOT NULL,
+  accion      VARCHAR(160) NOT NULL
+);
+
+INSERT INTO resultado_pruebas VALUES
+('D01', 'Completitud', 'Ventas con alguna llave de dimension vacia', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas WHERE id_tiempo IS NULL OR id_producto IS NULL OR id_cliente IS NULL OR id_empleado IS NULL OR id_estado IS NULL), 1,
+  'Ninguna'),
+('D02', 'Completitud', 'Ventas sin cantidad, precio o total', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas WHERE cantidad IS NULL OR precio_unitario IS NULL OR total_venta IS NULL), 1,
+  'Ninguna'),
+('D03', 'Completitud', 'Clientes sin pais', 'dim_cliente',
+  (SELECT COUNT(*) FROM dim_cliente WHERE pais IS NULL OR pais = 'Sin pais'), 1,
+  'Ninguna'),
+('D04', 'Unicidad', 'Clientes repetidos con el mismo nombre, contacto y ciudad', 'dim_cliente',
+  (SELECT COALESCE(SUM(veces - 1), 0) FROM (SELECT COUNT(*) AS veces FROM dim_cliente GROUP BY nombre_cliente, nombre_contacto, ciudad HAVING COUNT(*) > 1) x), 1,
+  'Ninguna, el cliente repetido se unifico en el ETL'),
+('D05', 'Unicidad', 'Productos con el mismo codigo', 'dim_producto',
+  (SELECT COUNT(*) - COUNT(DISTINCT codigo_producto) FROM dim_producto), 1,
+  'Ninguna'),
+('D06', 'Unicidad', 'Ventas repetidas del mismo pedido y producto', 'hechos_ventas',
+  (SELECT COUNT(*) - COUNT(DISTINCT id_pedido_origen, id_producto) FROM hechos_ventas), 1,
+  'Ninguna'),
+('D07', 'Integridad', 'Ventas con fecha que no esta en dim_tiempo', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas h LEFT JOIN dim_tiempo t ON t.id_tiempo = h.id_tiempo WHERE t.id_tiempo IS NULL), 1,
+  'Ninguna'),
+('D08', 'Integridad', 'Ventas con producto que no esta en dim_producto', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas h LEFT JOIN dim_producto p ON p.id_producto = h.id_producto WHERE p.id_producto IS NULL), 1,
+  'Ninguna'),
+('D09', 'Integridad', 'Ventas con cliente que no esta en dim_cliente', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas h LEFT JOIN dim_cliente c ON c.id_cliente = h.id_cliente WHERE c.id_cliente IS NULL), 1,
+  'Ninguna'),
+('D10', 'Integridad', 'Ventas con empleado que no esta en dim_empleado', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas h LEFT JOIN dim_empleado e ON e.id_empleado = h.id_empleado WHERE e.id_empleado IS NULL), 1,
+  'Ninguna'),
+('D11', 'Integridad', 'Ventas con estado que no esta en dim_estado_pedido', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas h LEFT JOIN dim_estado_pedido s ON s.id_estado = h.id_estado WHERE s.id_estado IS NULL), 1,
+  'Ninguna'),
+('D12', 'Validez', 'Ventas con cantidad o precio menor o igual a cero', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas WHERE cantidad <= 0 OR precio_unitario <= 0), 1,
+  'Ninguna'),
+('D13', 'Validez', 'Estados con un valor de venta efectiva distinto de 0 o 1', 'dim_estado_pedido',
+  (SELECT COUNT(*) FROM dim_estado_pedido WHERE es_venta_efectiva NOT IN (0, 1)), 1,
+  'Ninguna'),
+('D14', 'Validez', 'Estados rechazados marcados como venta efectiva', 'dim_estado_pedido',
+  (SELECT COUNT(*) FROM dim_estado_pedido WHERE estado = 'Rechazado' AND es_venta_efectiva = 1), 1,
+  'Ninguna'),
+('D15', 'Consistencia', 'Ventas donde el total no es cantidad por precio', 'hechos_ventas',
+  (SELECT COUNT(*) FROM hechos_ventas WHERE total_venta <> cantidad * precio_unitario), 1,
+  'Ninguna'),
+('D16', 'Consistencia', 'Llaves de tiempo que no coinciden con la fecha AAAAMMDD', 'dim_tiempo',
+  (SELECT COUNT(*) FROM dim_tiempo WHERE id_tiempo <> CAST(DATE_FORMAT(fecha, '%Y%m%d') AS UNSIGNED)), 1,
+  'Ninguna'),
+('D17', 'Consistencia', 'Fechas con semestre, trimestre o dia de la semana mal calculado', 'dim_tiempo',
+  (SELECT COUNT(*) FROM dim_tiempo WHERE semestre <> CASE WHEN MONTH(fecha) <= 6 THEN 1 ELSE 2 END OR trimestre <> QUARTER(fecha) OR dia_semana <> WEEKDAY(fecha) + 1), 1,
+  'Ninguna'),
+('D18', 'Consistencia', 'Margen unitario mal calculado', 'dim_producto',
+  (SELECT COUNT(*) FROM dim_producto WHERE margen_unitario <> precio_venta - precio_proveedor), 1,
+  'Ninguna'),
+('D19', 'Conciliacion', 'Diferencia de ventas entre staging y data mart', 'hechos_ventas',
+  (SELECT ABS((SELECT COUNT(*) FROM staging_jardineria.stg_detalle_pedido) - (SELECT COUNT(*) FROM hechos_ventas))), 1,
+  'Ninguna'),
+('D20', 'Conciliacion', 'Diferencia de unidades entre staging y data mart', 'hechos_ventas',
+  (SELECT ABS((SELECT SUM(cantidad) FROM staging_jardineria.stg_detalle_pedido) - (SELECT SUM(cantidad) FROM hechos_ventas))), 1,
+  'Ninguna'),
+('D21', 'Conciliacion', 'Diferencia del total vendido entre staging y data mart', 'hechos_ventas',
+  (SELECT ABS((SELECT SUM(total_linea) FROM staging_jardineria.stg_detalle_pedido) - (SELECT SUM(total_venta) FROM hechos_ventas))), 1,
+  'Ninguna'),
+('D22', 'Conciliacion', 'Diferencia del total vendido entre el origen valido y el data mart', 'hechos_ventas',
+  (SELECT ABS((SELECT SUM(d.cantidad * d.precio_unidad) FROM jardineria.detalle_pedido d JOIN jardineria.pedido p ON p.ID_pedido = d.ID_pedido JOIN jardineria.cliente c ON c.ID_cliente = p.ID_cliente)
+            - (SELECT SUM(total_venta) FROM hechos_ventas))), 1,
+  'Ninguna'),
+('D23', 'Conciliacion', 'Productos de staging que no llegaron a dim_producto', 'dim_producto',
+  (SELECT COUNT(*) FROM staging_jardineria.stg_producto s LEFT JOIN dim_producto p ON p.codigo_producto = s.id_producto WHERE p.id_producto IS NULL), 1,
+  'Ninguna'),
+('D24', 'Conciliacion', 'Clientes de staging que no quedaron en dim_cliente ni unificados', 'dim_cliente',
+  (SELECT COUNT(*) FROM staging_jardineria.stg_cliente s LEFT JOIN mapa_cliente m ON m.id_cliente_staging = s.id_cliente LEFT JOIN dim_cliente c ON c.id_cliente_origen = m.id_cliente_unico WHERE c.id_cliente IS NULL), 1,
+  'Ninguna'),
+('D25', 'Cobertura', 'Productos sin ventas en el data mart', 'dim_producto',
+  (SELECT COUNT(*) FROM dim_producto p WHERE NOT EXISTS (SELECT 1 FROM hechos_ventas h WHERE h.id_producto = p.id_producto)), 0,
+  'Se dejan para poder contar los productos por categoria');
+
+SELECT id_prueba, dimension, prueba, tabla, registros,
+       CASE WHEN registros = 0 THEN 'OK' WHEN critica = 1 THEN 'FALLA' ELSE 'ADVERTENCIA' END AS resultado,
+       accion
+FROM resultado_pruebas
+ORDER BY id_prueba;
+
+SELECT CASE WHEN registros = 0 THEN 'OK' WHEN critica = 1 THEN 'FALLA' ELSE 'ADVERTENCIA' END AS resultado,
+       COUNT(*) AS pruebas
+FROM resultado_pruebas
+GROUP BY 1
+ORDER BY 1;
