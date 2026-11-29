@@ -19,11 +19,4 @@ Repositorio con todas las actividades del curso Bases de Datos II de la Instituc
 
 ## Orden para ejecutar
 
-1. EA2_Staging/scripts/01_CreacionJardineria_MySQL.sql
-2. EA2_Staging/scripts/02_Analisis_Origen_Jardineria.sql
-3. EA2_Staging/scripts/03_Staging_Jardineria.sql
-4. EA3_ETL_DataMart/scripts/04_DataMart_Jardineria.sql
-5. EA3_ETL_DataMart/scripts/05_Consultas_Negocio.sql
-6. pruebas_calidad/01_Pruebas_Calidad_Origen.sql
-7. pruebas_calidad/02_Pruebas_Calidad_Staging.sql
-8. pruebas_calidad/03_Pruebas_Calidad_DataMart.sql
+Primero se ejecuta el script 01_CreacionJardineria_MySQL.sql, despues 02_Analisis_Origen_Jardineria.sql y 03_Staging_Jardineria.sql que estan en la carpeta EA2_Staging/scripts, luego 04_DataMart_Jardineria.sql y 05_Consultas_Negocio.sql que estan en la carpeta EA3_ETL_DataMart/scripts, y al final las pruebas de la carpeta pruebas_calidad en orden, 01_Pruebas_Calidad_Origen.sql, 02_Pruebas_Calidad_Staging.sql y 03_Pruebas_Calidad_DataMart.sql.
